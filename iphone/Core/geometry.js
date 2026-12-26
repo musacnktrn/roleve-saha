@@ -47,7 +47,7 @@
     if (!scan || !validText(scan.id) || !validText(scan.name)) fail('Tarama kimliği ve adı gerekli.');
     if (!['inside','outside'].includes(scan.kind)) fail('İç veya dış tarama seçin.');
     if (!Number.isSafeInteger(scan.level)) fail('Kat numarası tam sayı olmalı.');
-    if (!['ARKit','RoomPlan','manual','example'].includes(scan.source)) fail('Kayıt kaynağı bilinmiyor.');
+    if (!['ARKit','RoomPlan','manual','example','GLB','OBJ'].includes(scan.source)) fail('Kayıt kaynağı bilinmiyor.');
     mesh(scan.vertices,scan.faces);
     count(scan.elements,0,100000,'Eleman listesi eksik veya çok büyük.');
     if (!scan.vertices.length && !scan.elements.length) fail('Taramada nokta bulunamadı.');

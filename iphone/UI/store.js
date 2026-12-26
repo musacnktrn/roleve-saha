@@ -30,7 +30,7 @@ function writeDb(p,expected){
 async function openProject(id){
  const p=verify(await getDb('data',id))
  timeStart=0;P=p;projects=await getDb('index');try{localStorage.setItem('esik.last',id)}catch{}
- S=p.scans[0]?.id||null;navTo('home')
+ S=p.scans[0]?.id||null;kind=sel()?.kind||'inside';navTo('home')
 }
 async function createProject(p){
  verify(p);check(dbx,'Kalıcı depolama çalışmıyor. Tam tarayıcıda aç.')
@@ -75,7 +75,7 @@ async function acceptScan(s,recovered=false){
  validateModel(s)
  check(P&&!P.demo,'Gerçek kayıtlar için bir saha projesi aç.')
  check(!find(P,s.id),'Bu parça zaten bu binada.')
- await change(p=>{p.scans.push(s);p.tasks.push({id:uid(),kind:s.kind,name:s.name,state:'open',scanId:s.id})},()=>{S=s.id;navTo('model')},'Kayıt eklendi. Kapsamı kontrol et.')
+ await change(p=>{p.scans.push(s);p.tasks.push({id:uid(),kind:s.kind,name:s.name,state:'open',scanId:s.id})},()=>{S=s.id;kind=s.kind;navTo('model')},'Kayıt eklendi. Kapsamı kontrol et.')
  if(recovered&&online){post({action:'ack',session:s.id});info.pending=false}
 }
 window.esikReceive=msg=>Promise.resolve().then(async()=>{

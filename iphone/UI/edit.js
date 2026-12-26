@@ -2,7 +2,7 @@
 function chooseView(){
  const b=bounds(scene().flatMap(s=>s.vertices))
  let min=V.view==='section'?b.lo[1]:b.lo[2]
- sheet('Görünüm',select('viewType','Bakış',Object.entries(views),V.view)+input('cut','Planda Z, kesitte Y (m)',num(V.view==='3d'?min+1.2:V.cut,3))+select('style','Yüzey gösterimi',Object.entries(styles),V.style)+text('Plan yatay, kesit düşey bir düzlemle kesişen gerçek çizgileri gösterir. İki parmakla yaklaş, tek parmakla döndür.')+big('viewSave','Görünümü aç','model'))
+ sheet('Görünüm',select('viewType','Bakış',Object.entries(views),V.view)+input('cut','Planda Z, kesitte Y (m)',num(V.view==='3d'?min+1.2:V.cut,3))+select('style','Yüzey gösterimi',Object.entries(styles),V.style)+tick('hideTop','3B iç mekân ağında tavanı gizle',V.hideTop)+text('Plan yatay, kesit düşey bir düzlemle kesişen gerçek çizgileri gösterir. İki parmakla yaklaş, tek parmakla döndür.')+big('viewSave','Görünümü aç','model'))
 }
 function levelsMenu(){
  let group=common(P,S),levels=[...new Set(group.map(s=>s.level))].sort((a,b)=>a-b),zs=G.levels(world(P,sel())),rootId=root(P,S)
@@ -139,7 +139,7 @@ async function modelAction(a,i){
  if(a==='view')return chooseView()
  if(a==='viewSave'){
   let cut=number(val('cut')),v=val('viewType')
-  if(v!=='3d')V.split=false;V.style=val('style');V.sectionAxis=V.sectionOrigin=null;V.cut=cut;V.view=v;V.pan=[0,0];V.zoom=1;closeModal();return render()
+  if(v!=='3d')V.split=false;V.style=val('style');V.hideTop=$('#hideTop').checked;V.sectionAxis=V.sectionOrigin=null;V.cut=cut;V.view=v;V.pan=[0,0];V.zoom=1;closeModal();return render()
  }
  if(a==='aim')return sheet('Hedef parça',text('A ve B için farklı parçalar seçebilirsin. Tüm noktalar doğrulanmış ortak eksende tutulur.')+B('focus:all','Tüm grup','layers','full')+common(P,S).map(s=>row('focus:'+s.id,'target',s.name,titleFloor(s.level))).join(''))
  if(a==='focus'){V.focus=i==='all'?null:i;V.layer=null;V.zoom=1;V.pan=[0,0];closeModal();return render()}

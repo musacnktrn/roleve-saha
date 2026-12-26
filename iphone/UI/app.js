@@ -11,14 +11,14 @@ area=(id,t,v='',ph='')=>`<label>${esc(t)}<textarea id="${id}" maxlength="16000" 
 tick=(id,t,yes=false)=>`<label class="check"><input type="checkbox" id="${id}" ${yes?'checked':''}>${esc(t)}</label>`,
 card=(...x)=>'<div class="card">'+x.join('')+'</div>',grid=(...x)=>'<div class="grid2">'+x.join('')+'</div>',section=(t,x)=>'<details><summary>'+esc(t)+'</summary>'+x+'</details>',
 tabs=(opts,pre,active)=>'<div class="tabs">'+opts.map(([id,label])=>B(pre+id,label,'',id===active?'on':'')).join('')+'</div>'
-let P=null,S=null,projects=[],tab='home',kind='outside',info={},draft={},V=INITIAL(),tool='',points=[],what='length',view=null,join=null,photo=null,toast=0,hand='right',timeStart=0
+let P=null,S=null,projects=[],tab='home',kind='inside',info={},draft={},V=INITIAL(),tool='',points=[],what='length',view=null,join=null,photo=null,toast=0,hand='right',timeStart=0
 const sel=()=>find(P,S),range=()=>V.mode==='single'?[sel()]:common(P,S).filter(q=>(V.layer==null||q.level===V.layer)&&(!V.focus||q.id===V.focus)),scene=()=>V.mode==='single'?[sel()]:range().map(s=>sliceScan(world(P,s),V.low,V.high)).filter(s=>s.faces.length),
 kinds=[['outside','Dış cephe'],['inside','İç mekân']],unitTypes={length:'Uzunluk',horizontal:'Yatay',dz:'Kot farkı'},
 views={'3d':'3B model',plan:'Plan',front:'Ön görünüş',side:'Yan görünüş',section:'Kesit'},styles={solid:'Yüzey',mesh:'Ağ',points:'Nokta'},
 nameOf=s=>s.name+' · '+titleFloor(s.level),limitText=()=>mm(P.limit),keyName=s=>s.id?.slice(-6)
 function notify(s){clearTimeout(toast);$('#toast').textContent=s;toast=setTimeout(()=>$('#toast').textContent='',3200)}
 function showError(e){let msg=e?.message||String(e);if($('#error')){$('#error').textContent=msg;$('#error').scrollIntoView({block:'nearest'})}else notify(msg)}
-function closeModal(){plate=null;app.inert=false;modal.innerHTML='';photo=null}
+function closeModal(){transfer=null;plate=null;app.inert=false;modal.innerHTML='';photo=null}
 function sheet(title,body){
  modal.innerHTML=`<div class="sheet"><section class="drawer" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="row sticky"><h2>${esc(title)}</h2>${B('close','Kapat','close','plain')}</div>${body}<div id="error" role="alert"></div></section></div>`;app.inert=true
 }
@@ -32,7 +32,7 @@ function coverage(){
 const hero=`<svg class="plan-art" viewBox="0 0 270 178" aria-label="Bina, oda ve ortak eşik çizimi"><g fill="#dce8dd" stroke="#167969" stroke-linejoin="round" stroke-width="1.5"><path d="M18 109 116 154 252 81 154 38Z"/><path fill="#fff" d="M18 109V62L154 8V47L35 96v21Z"/><path d="M154 47V8l98 41v43Z" fill="#bed6cd"/><path fill="#fff" d="M58 112L188 53V22L58 79Z"/><path fill="#cce5d9" d="M115 56l77 35v29l-77-34Z"/><path fill="#fff" d="M116 154v-34l76-38v36Z"/><path fill="#1d5657" d="M144 141v-25l20-10v24Z"/><path fill="#fff" d="M192 117V82l60-29V87Z"/></g><g fill="#0e7062"><circle cx="18" cy="128" r="4"/><circle cx="114" cy="172" r="4"/></g><path d="M18 128 114 172" stroke="#0e7062" stroke-width="2" stroke-dasharray="4 3"/></svg>`
 const sourceName=s=>({example:'Örnek',manual:'Elle giriş'})[s]||s
 function home(){
- if(!P)return `<div class="shell">${hero}<span class="k">SAHA RÖLÖVESİ</span><h1>İlk binanı oluştur</h1>${text('İç ve dış çekimlerini, ölçülerini ve saha notlarını aynı projede tut.')}${big('new','Yeni bina','plus')}${B('demo','Örnek binayı incele','model','full')}${row('load','file','Dosyadan aç','Eşik proje yedeği veya tarama') }${online?'':warn('Tarayıcıda çizim, ölçüm ve dosya işlemleri çalışır. Gerçek LiDAR çekimi iPhone uygulamasından açılır.')}</div>`
+ if(!P)return startPage()
  let list=pieces(P).filter(s=>s.kind===kind),g=gate(P)
  let rows=list.map(s=>row('part:'+s.id,s.kind==='inside'?'inside':'out',s.name,titleFloor(s.level)+' · '+sourceName(s.source)+' · '+s.faces.length+' yüz')).join('')
  return `<div class="hd"><div><span class="k">${P.demo?'ÖRNEK BİNA':'SAHA PROJESİ'} / SÜRÜM ${P.version}</span><h1>${esc(P.name)}</h1></div>${B('projects','Projeler','layers','smallbtn')}</div>
@@ -73,9 +73,9 @@ function render(){
  if(view){view.dispose();view=null}
  app.className=hand==='left'?'left':''
  const icon='<svg width="28" height="28" viewBox="0 0 32 32"><path fill="#08776b" d="M3 9 18 2v24l-6 3V11L8 13v15l-5 2z"/><path d="M21 5l8 5v19l-8-4zm-5 22 4-2 8 4-4 2z" fill="#153e42"/></svg>'
- let status=P?.demo?'Örnek veri':online?'iPhone':'Yerel dosya'
+ let status=P?.demo?'Örnek veri':online?(info.depth?'LiDAR':'iPhone'):'Mobil web'
  let top='<div class="top"><div class="logo">'+icon+'Eşik</div><span class="push"></span><span class="tag brandTag">'+status+'</span>'+B('settings','Ayarlar','info','plain fine')+'</div>'
- let nav='<nav>'+[['home','Proje','home'],['add','Tara','scan'],['model','Model','model'],['quality','Kontrol','check']].map(([a,t,k])=>B(a,t,k,a===tab?'on':'')).join('')+'</nav>'
+ let nav='<nav>'+[['home','Proje','home'],['add',online?'Tara':'Ekle','scan'],['model','Model','model'],['quality','Kontrol','check']].map(([a,t,k])=>B(a,t,k,a===tab?'on':'')).join('')+'</nav>'
  app.innerHTML=top+(tab==='home'?home():tab==='model'?model():quality())+(P?nav:'')
  if($('#model')){let show=scene();if(!show.length){V.low=V.high=null;show=scene();notify('Bu aralıkta kayıt yok. Tüm grup açıldı.')}view=viewer($('#model'),show,V,tool?addPoint:null,points,tool==='area')}
 }
@@ -97,7 +97,7 @@ function newForm(){sheet('Yeni bina',input('name','Proje adı','','Bina veya yap
 function addForm(){
  if(!P)return newForm()
  const warnText=P.demo?'Örnek projede gerçek tarama kapalı. Yeni binada başla.':online?'İçeride oda veya yüzey ağı, dışarıda yakın yüzey ağı kullanılabilir.':'Tarayıcıda ölçülerden model kurabilir ya da kayıt açabilirsin. LiDAR için iPhone uygulaması gerekir.'
- sheet('Yeni parça',select('kind','Kapsam',kinds,kind)+input('name','Mahal veya cephe adı','',kind==='inside'?'Salon':'Güney cephesi','text','maxlength="80"')+input('level','Kat numarası',sel()?.level??0,'-1, 0, 1')+text(warnText)+big('capture','Kamera ve LiDAR','scan',P.demo||!online)+line(B('manual','Elle model','plus'),B('load','Dosya aç','file'))+(P.demo?B('new','Saha projesi aç','','full'):''))
+ sheet('Yeni parça',select('kind','Kapsam',kinds,kind)+input('name','Mahal veya cephe adı','',kind==='inside'?'Salon':'Güney cephesi','text','maxlength="80"')+input('level','Kat numarası',sel()?.level??0,'-1, 0, 1')+text(warnText)+(online?big('capture','Kamera ve LiDAR','scan',P.demo):big('load','Tarama dosyası aç','file'))+line(B('manual','Elle model','plus'),online?B('load','Dosya aç','file'):B('howScan','LiDAR bilgisi','info'))+(P.demo?B('new','Saha projesi aç','','full'):''))
 }
 function fields(){
  let level=number(val('level'),-99,500);check(Number.isInteger(level),'Kat numarası tam sayı olmalı.')

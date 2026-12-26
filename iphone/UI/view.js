@@ -1,6 +1,6 @@
 'use strict'
 const vsub=(a,b)=>a.map((v,i)=>v-b[i]),vadd=(a,b)=>a.map((v,i)=>v+b[i]),vmul=(a,t)=>a.map(v=>v*t),vdot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0)
-const INITIAL=()=>({angle:.5,elev:.5,zoom:1,pan:[0,0],view:'3d',style:'solid',split:false,cut:1.2,snap:true,mode:'single',layer:null,low:null,high:null})
+const INITIAL=()=>({angle:.5,elev:.5,zoom:1,pan:[0,0],view:'3d',style:'solid',hideTop:true,split:false,cut:1.2,snap:true,mode:'single',layer:null,low:null,high:null})
 function bounds(vs){
  let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
  for(let v of vs)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],v[i]);hi[i]=Math.max(hi[i],v[i])}
@@ -25,6 +25,8 @@ function viewer(el,scans,V,onPick,markers,closed=false){
    n=vmul(n,1/norm)
    let z=(a[2]+q[2]+c[2])/3
    if(V.low!=null&&z-delta<V.low||V.high!=null&&z-delta>=V.high)continue
+   // Only remove horizontal upper faces from the 3D preview. Model, sections and exports use original geometry.
+   if(V.hideTop&&V.view==='3d'&&s.kind==='inside'&&['GLB','OBJ','ARKit'].includes(s.source)&&b.span[2]>1.6&&Math.abs(n[2])>.88&&z>b.hi[2]-Math.min(.32,b.span[2]*.1))continue
    const kind=clr[f[0]],base=s.meta?.baseCount||0
    let material=kind==='window'?'#27757b':kind==='door'?'#ae6b43':kind==='stairs'?'#ba885e':kind==='object'?'#388578':kind==='detail'?'#355a60':Math.abs(n[2])>.8?(z<b.center[2]?'#ddcaa7':'#d1dfd9'):(s.kind==='outside'?'#faf6e8':'#e1eee9')
    cells.push({f,i,n,z,material,cut:base>0&&i<2*base+2*(base-2)&&s.kind==='inside',outer:s.kind==='outside'&&base>0})

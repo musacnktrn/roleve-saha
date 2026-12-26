@@ -1,13 +1,17 @@
 'use strict'
 function settings(){
  let s=Object.entries({ios:'iOS',roomPlan:'RoomPlan',depth:'Derinlik',mesh:'Yüzey ağı',motion:'Hareket',barometer:'Barometre',camera:'Kamera',thermal:'Sıcaklık',battery:'Pil'}).filter(([k])=>info[k]!=null).map(([k,v])=>text(v+' · '+(info[k]===true?'Destekleniyor':info[k]===false?'Yok':String(info[k])))).join('')
- sheet('Eşik ayarları',text(online?'iPhone üzerinde yerel çalışma':'Yerel tarayıcı · Telefon sensörleri kapalı')+s+
+ sheet('Eşik ayarları',text(online?'iPhone üzerinde yerel çalışma':'Mobil web · Çekim dosyalarını cihazda işler')+s+
  line(B('hand',hand==='left'?'Sağ el':'Sol el'),B('help','Kılavuz','info'))+
  (P?section('Proje sınırını değiştir',decimal('limit','İzin verilen fark (mm)',num(P.limit*1000,2))+big('setLimit','Sınırı kaydet'))+row('backup','file','Yedek al','Sürüm ve medya dâhil')+row('previous','undo','Son değişikliği geri al','Bir önceki yerel sürüm')+B('projects','Proje listesi','home','full'):'')+
- B('load','Dosya aç','file','full')+B('new','Yeni bina','plus','full'))
+ (online?'':B('howScan','LiDAR ile nasıl tararım?','scan','full'))+B('load','Dosya aç','file','full')+B('new','Yeni bina','plus','full'))
 }
 async function run(a,i){
  if(writing&&a!=='close')return notify('Proje kaydediliyor.')
+ if(a==='quick')return quickForm()
+ if(a==='quickCapture')return startRoom()
+ if(a==='howScan')return howScan()
+ if(a==='saveImport')return keepSurface()
  if(a==='close')return closeModal()
  if(a==='settings')return settings()
  if(a==='help')return sheet('İlk ölçün',text('Proje oluştur. İç veya dış parça ekle. iPhone’da taramayı, tarayıcıda elle model ya da dosyayı seç.')+text('Modelde döndür ve yaklaş. Ölç ile aynı parçada iki yüzeye dokun. Saha değerini girmek için birimi kontrol et. Kontrol ekranında defteri aç.')+text('Parçaları bağlarken iki tarafta aynı üç hedefi ve ayrı bir kontrol noktasını seç. Fark kabul sınırı içindeyse bağlantıyı önizle.')+warn('Cihaz ve saha kabulü tamamlanmadı. Uygulamadaki kritik boyları bağımsız ölçüyle doğrula. Verilerin için düzenli yerel yedek al.'))
@@ -33,6 +37,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()})
 $('#dataFile').onchange=async e=>{
  try{
  let f=e.target.files[0];if(!f)return
+ if(/\.(glb|obj)$/i.test(f.name))return await readSurface(f)
+ check(/\.(json|esik)$/i.test(f.name)||f.type==='application/json','GLB, OBJ veya Eşik proje dosyası seç.')
  check(f.size<75*1024*1024,'75 MB üzerindeki dosyayı bölerek aç.')
  const txt=await f.text(),raw=JSON.parse(txt)
  if(raw.format==='esik-local-v1'){let copy=safeRead(txt);return await createProject(copy)}
