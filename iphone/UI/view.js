@@ -64,7 +64,12 @@ function viewer(el,scans,V,onPick,markers,closed=false){
   let c=Math.cos(a),s=Math.sin(a),t=Math.sin(b),u=Math.cos(b)
   side=[c,s,0];up=[-s*t,c*t,u];toward=[s*u,-c*u,t]
   let width=vdot(bound.span,side.map(Math.abs)),height=vdot(bound.span,up.map(Math.abs))
-  scale=Math.min((w-40)/Math.max(.001,width),(h-78)/Math.max(.001,height),800)*V.zoom;cx=w/2+V.pan[0];cy=h/2+V.pan[1]
+  // Keep all fitted corners clear of the view buttons, dimension label and bottom controls.
+  const topBar=el.parentElement.querySelector('.banner'),bottomBar=el.parentElement.querySelector('.overlay')
+  const top=(topBar?topBar.offsetTop+topBar.offsetHeight:0)+(tool==='measure'?42:16)
+  const bottom=bottomBar?bottomBar.offsetTop-16:h-40
+  const room=Math.max(48,bottom-top)
+  scale=Math.min((w-40)/Math.max(.001,width),room/Math.max(.001,height),800)*V.zoom;cx=w/2+V.pan[0];cy=top+room/2+V.pan[1]
   let visible=[]
   for(let r of arr){
    r.pp=r.ps.map(project);r.shown=[];let stride=light?Math.ceil(r.cells.length/6500):1
