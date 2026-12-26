@@ -1,0 +1,34 @@
+name: Eşik iPhone
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "iphone/**"
+      - ".github/workflows/iphone.yml"
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: iPhone sürümünü imzasız derle ve paket içeriğini doğrula
+        shell: bash
+        run: |
+          set -eo pipefail
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcodebuild -quiet -project iphone/Native/Esik.xcodeproj -scheme Esik \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/Esik" CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO build
+          app="$RUNNER_TEMP/Esik/Build/Products/Release-iphoneos/Esik.app"
+          test -x "$app/Esik"
+          cmp "$app/Esik.html" iphone/Build/Esik.html
+          test -s "$app/PrivacyInfo.xcprivacy"
+          plutil -extract NSCameraUsageDescription raw -o - "$app/Info.plist"
+          xcrun otool -L "$app/Esik" | grep -E 'RoomPlan|ARKit'
+
