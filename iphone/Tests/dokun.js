@@ -16,6 +16,14 @@
   await run('tool','measure')
   for(let pos of [[.025,.025,0],[2.975,3.975,0]]){let q=view.project(pos);view.select(q[0],q[1]);await sleep(60)}
   ok(G.measure(...points).length===5,'Swift örnek geometride 5 m')
+  await run('undoPoint');await run('undoPoint')
+  await run('view');document.getElementById('viewType').value='plan';document.getElementById('cut').value='0';await run('viewSave')
+  for(const pos of [[.04,0,0],[2.96,4,0]]){
+   const q=view.project(pos),cv=document.getElementById('model'),r=cv.getBoundingClientRect()
+   ok(document.elementFromPoint(r.left+q[0],r.top+q[1])===cv,'Plan köşesi düğme dışında')
+   view.select(q[0],q[1]);await sleep(60)
+  }
+  ok(points.length===2&&G.measure(...points).length===5,'Planda köşe yakalama')
   finish({ok:true,scope:'macOS WebKit • gerçek sensör yok'})
  }catch(e){finish({ok:false,error:String(e),stack:e.stack,hint:document.body.innerText.slice(-220)})}
 })()

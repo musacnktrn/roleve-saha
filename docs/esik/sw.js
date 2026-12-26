@@ -1,4 +1,4 @@
-const rev='54cc5699b493e14e', files=["index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"]
+const rev='885e208beb21c2cb', files=["index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"]
 'use strict'
 const scope=self.registration.scope
 const prefix='esik-web:'+scope+':'
