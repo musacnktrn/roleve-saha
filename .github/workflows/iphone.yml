@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   iphone:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
@@ -32,3 +32,9 @@ jobs:
           plutil -extract NSCameraUsageDescription raw -o - "$app/Info.plist"
           xcrun otool -L "$app/Esik" | grep -E 'RoomPlan|ARKit'
 
+
+      - name: Swift ile WebKit arasında örnek oda aktarımını denetle
+        working-directory: iphone/Tests
+        run: |
+          swiftc main.swift ../Native/Uygulama/Survey.swift -o "$RUNNER_TEMP/bridge"
+          "$RUNNER_TEMP/bridge" "file://$PWD/../Build/Esik.html" 402 874 "$RUNNER_TEMP/entry.png"
